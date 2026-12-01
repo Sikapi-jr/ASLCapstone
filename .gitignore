@@ -1,0 +1,14 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+
+# Datasets (too big for git; keep the download/merge scripts instead)
+data/
+
+# Downloaded model files
+models/*.task
+
+#Test Images
+src/testIMAGE/
