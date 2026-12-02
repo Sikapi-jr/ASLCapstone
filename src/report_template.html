@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASL Model Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Template filled in by src/dataset.py: the REPORT constant in the script below gets that run's data. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1a1d22; --muted: #5d6470; --line: #dde1e7; --grid: #eceff3;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --other: #b4bac4; --good: #0a8a5c; --bad: #c8402a;
+  --chip: #eef1f5; --chip-on: #1a1d22; --chip-on-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #121418; --panel: #1a1d22; --fg: #eceef1; --muted: #9aa1ac; --line: #2c3139; --grid: #242830;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --other: #4a505a; --good: #3ccf91; --bad: #ff7a63;
+  --chip: #252931; --chip-on: #eceef1; --chip-on-fg: #121418; color-scheme: dark } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 20px; }
+h1 { font-family: var(--display); font-weight: 600; font-size: 1.75rem; margin: 0; letter-spacing: -0.01em; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 0; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 0.95rem; margin: 6px 0 0; }
+.lede { color: var(--muted); margin: 6px 0 0; max-width: 70ch; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+.ctl > span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font: 500 0.85rem var(--mono); border: 0; background: var(--chip); color: var(--fg); border-radius: 6px;
+  min-width: 30px; height: 30px; padding: 0 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.chip:hover { outline: 1px solid var(--muted); }
+.chip:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-fg); }
+.chip.dyn { opacity: 0.55; }
+.chip .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+select { font: 500 0.85rem var(--mono); height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 0 8px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.note { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+canvas { width: 100%; display: block; max-width: 100%; touch-action: none; }
+.plot { position: relative; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font: 500 0.78rem var(--mono);
+  padding: 4px 8px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
+.big { font-family: var(--display); font-size: 2.2rem; font-weight: 600; line-height: 1; }
+.big small { font-family: var(--body); font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-left: 8px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.82rem; width: 100%; }
+th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tr.avg td { font-weight: 600; border-top: 2px solid var(--line); }
+.ok { color: var(--good); font-weight: 600; } .no { color: var(--bad); font-weight: 600; }
+.bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--s1); vertical-align: middle; margin-right: 6px; }
+tbody tr.click { cursor: pointer; } tbody tr.click:hover { background: var(--chip); }
+.cm { border-collapse: separate; border-spacing: 2px; width: auto; }
+.cm th, .cm td { border: 0; padding: 0; width: 26px; height: 24px; text-align: center; font: 500 0.72rem var(--mono); }
+.cm th { color: var(--muted); letter-spacing: 0; text-transform: none; }
+.cm td { border-radius: 3px; }
+.cm .corner { font-size: 0.65rem; width: auto; padding-right: 6px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ASL Model Report</h1>
+    <p class="lede">Results of one run of <span class="mono">src/dataset.py</span>: how the random forest scored, which letters it confused, and every hand normalized the way <span class="mono">dataset.py</span> does it (aspect-corrected, wrist at (0,0,0), wrist → middle knuckle = 1).</p>
+    <p class="note">Run at <span class="mono" id="asof"></span></p>
+  </header>
+
+  <div class="grid2" id="results"></div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Your test recordings</h2><span class="note">from <span class="mono">data/clean</span> · click a row to show that hand in the shape plot</span></div>
+    <div class="tablewrap"><table id="mineTable"><thead><tr>
+      <th>#</th><th>File</th><th>Label</th><th>Model said</th><th>Model's top 3</th><th>Nearest 7 dataset samples</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="controls" aria-label="Controls">
+    <div class="ctl"><span>Letter</span><div class="chips" id="letters"></div></div>
+    <div class="ctl"><span>Compare with</span><select id="cmp" aria-label="Compare with letter"></select></div>
+    <div class="ctl"><span>Show</span><div class="chips">
+      <button class="chip" id="tMine" aria-pressed="true"><span class="sw" style="background:var(--s3)"></span>My recordings</button>
+      <button class="chip" id="tSamples" aria-pressed="true">Individual samples</button>
+      <button class="chip" id="tMirror" aria-pressed="true" title="Flip left hands to right so both hands overlay">One-handed view</button>
+    </div></div>
+  </section>
+
+  <div class="grid2" id="explorer">
+    <section class="panel">
+      <div class="panel-head"><h2>Hand shape</h2>
+        <div class="chips" role="group" aria-label="View">
+          <button class="chip" data-view="front" aria-pressed="true">Front · x/y</button>
+          <button class="chip" data-view="side" aria-pressed="false">Side · z/y</button>
+        </div></div>
+      <div class="legend" id="legend1"></div>
+      <div class="plot"><canvas id="skel" height="460" aria-label="Hand skeleton overlay"></canvas></div>
+      <p class="note">Thin lines are single samples; the thick line is the letter's average shape. Units are knuckle lengths.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Where samples sit (PCA)</h2><span class="note mono" id="pcaNote"></span></div>
+      <div class="legend" id="legend2"></div>
+      <div class="plot"><canvas id="pca" height="460" aria-label="PCA scatter of all samples"></canvas><div class="tip" id="tip" hidden></div></div>
+      <p class="note">Each dot is one sample's 63 features projected to 2D. Hover a dot to see its letter; click it to show its skeleton. Grey dots are the other letters.</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Samples per letter</h2><span class="note">J and Z are motion letters and are skipped by <span class="mono">dataset.py</span></span></div>
+    <div class="plot"><canvas id="counts" height="170" aria-label="Sample count per letter"></canvas><div class="tip" id="tip2" hidden></div></div>
+  </section>
+</div>
+
+<script>
+const REPORT = __REPORT_DATA__;
+const CONN = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[9,10],[10,11],[11,12],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]];
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const DATA = REPORT.samples;
+const state = { letter: "A", cmp: "S", mine: true, samples: true, mirror: true, view: "front", picked: null };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = v => (v * 100).toFixed(1) + "%";
+
+/* ---------- model results ---------- */
+function renderResults() {
+  $("results").innerHTML = REPORT.results.map((r, k) => {
+    const rows = r.labels.filter(l => r.report[l] && r.report[l].support > 0).map(l => {
+      const m = r.report[l], i = r.labels.indexOf(l);
+      const wrong = r.labels.map((p, j) => [p, r.cm[i][j]]).filter(([p, n]) => p !== l && n > 0).sort((a, b) => b[1] - a[1]);
+      const mist = wrong.length ? wrong.map(([p, n]) => `${p}×${n}`).join("  ") : "–";
+      return `<tr><td class="mono">${esc(l)}</td>
+        <td class="num"><span class="bar" style="width:${Math.round(m["f1-score"] * 40)}px"></span>${m["f1-score"].toFixed(2)}</td>
+        <td class="num">${m.precision.toFixed(2)}</td><td class="num">${m.recall.toFixed(2)}</td><td class="num">${m.support}</td>
+        <td class="mono">${mist}</td></tr>`;
+    }).join("");
+    const avg = ["macro avg", "weighted avg"].filter(a => r.report[a]).map(a => { const m = r.report[a];
+      return `<tr class="avg"><td>${a}</td><td class="num">${m["f1-score"].toFixed(2)}</td><td class="num">${m.precision.toFixed(2)}</td><td class="num">${m.recall.toFixed(2)}</td><td class="num">${m.support}</td><td></td></tr>`; }).join("");
+    return `<section class="panel">
+      <div class="panel-head"><h2>${esc(r.title)}</h2><span class="note">${r.n} samples</span></div>
+      <div class="big">${pct(r.acc)}<small>accuracy</small></div>
+      <div class="tablewrap"><table><thead><tr><th>Letter</th><th class="num">F1</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">Support</th><th>Mistaken for</th></tr></thead>
+      <tbody>${rows}${avg}</tbody></table></div>
+      <h3>Confusion matrix</h3>
+      <p class="note">Rows are the true letter, columns what the model predicted. Blue = correct, orange = mistakes; darker means more samples.</p>
+      <div class="tablewrap" id="cm${k}"></div>
+    </section>`;
+  }).join("");
+  REPORT.results.forEach((r, k) => $("cm" + k).innerHTML = cmTable(r));
+}
+function cmTable(r) {
+  const rows = r.labels.map((l, i) => [l, i]).filter(([l, i]) => r.cm[i].some(v => v > 0));
+  const blue = css("--s1"), orange = css("--s2");
+  let h = `<table class="cm"><thead><tr><th class="corner">true ↓ / said →</th>${r.labels.map(l => `<th>${l}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach(([l, i]) => {
+    const tot = r.cm[i].reduce((a, b) => a + b, 0);
+    h += `<tr><th class="corner">${l}</th>` + r.cm[i].map((v, j) => {
+      if (!v) return `<td></td>`;
+      const a = 0.15 + 0.85 * v / tot, col = i === j ? blue : orange;
+      return `<td style="background:${alpha(col, a)};color:${a > 0.55 ? "#fff" : "inherit"}" title="true ${l}, said ${r.labels[j]}: ${v}">${v}</td>`;
+    }).join("") + `</tr>`;
+  });
+  return h + `</tbody></table>`;
+}
+
+/* ---------- explorer (same as the ASL Landmark Explorer artifact) ---------- */
+function isLeft(p) { return p[17*3] - p[5*3] > 0; }
+function shape(r) {
+  const p = r.p, flip = state.mirror && isLeft(p);
+  const out = []; for (let i = 0; i < 21; i++) out.push([flip ? -p[i*3] : p[i*3], p[i*3+1], p[i*3+2]]);
+  return out;
+}
+function mean(rs) {
+  const m = Array.from({length:21}, () => [0,0,0]);
+  rs.forEach(r => shape(r).forEach((q,i) => { m[i][0]+=q[0]; m[i][1]+=q[1]; m[i][2]+=q[2]; }));
+  return m.map(q => q.map(v => v / Math.max(rs.length,1)));
+}
+function alpha(hex, a) { const n = parseInt(hex.replace("#",""),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function setupCanvas(c) {
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute("height");
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + "px";
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return [ctx, w, h];
+}
+
+function drawSkel() {
+  const c = $("skel"), [ctx, w, h] = setupCanvas(c);
+  const groups = [{ rs: DATA.filter(r => r.s !== "test" && r.l === state.letter), col: css("--s1"), name: state.letter }];
+  if (state.cmp) groups.push({ rs: DATA.filter(r => r.s !== "test" && r.l === state.cmp), col: css("--s2"), name: state.cmp });
+  if (state.mine) { const M = DATA.filter(r => r.s === "test" && r.l === state.letter); if (M.length) groups.push({ rs: M, col: css("--s3"), mine: true }); }
+  const ax = state.view === "front" ? 0 : 2, xr = [-1.6, 1.6], yr = [-2.3, 0.5];
+  const pad = 28, s = Math.min((w - 2*pad) / (xr[1]-xr[0]), (h - 2*pad) / (yr[1]-yr[0]));
+  const ox = w/2 - s*(xr[0]+xr[1])/2, oy = h/2 - s*(yr[0]+yr[1])/2, X = v => ox + v*s, Y = v => oy + v*s;
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1; ctx.font = `11px ${css("--mono")}`; ctx.fillStyle = css("--muted");
+  for (let v = -2; v <= 0.5; v += 1) { ctx.beginPath(); ctx.moveTo(pad/2, Y(v)); ctx.lineTo(w-pad/2, Y(v)); ctx.stroke(); ctx.fillText(v.toFixed(0), 4, Y(v) - 3); }
+  for (let v = -1; v <= 1; v += 1) { ctx.beginPath(); ctx.moveTo(X(v), pad/2); ctx.lineTo(X(v), h-pad/2); ctx.stroke(); }
+  ctx.fillText(state.view === "front" ? "x →" : "z (depth) →", w - 80, h - 8);
+  const line = (pts, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round";
+    ctx.beginPath(); CONN.forEach(([a,b]) => { ctx.moveTo(X(pts[a][ax]), Y(pts[a][1])); ctx.lineTo(X(pts[b][ax]), Y(pts[b][1])); }); ctx.stroke(); };
+  const dots = (pts, col, r) => pts.forEach((q,i) => { ctx.beginPath(); ctx.arc(X(q[ax]), Y(q[1]), [4,8,12,16,20].includes(i) ? r+1.5 : r, 0, 7);
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = css("--panel"); ctx.lineWidth = 2; ctx.stroke(); });
+  if (state.samples) groups.forEach(g => g.rs.forEach(r => line(shape(r), alpha(g.col, g.mine ? 0.55 : 0.12), g.mine ? 1.5 : 1)));
+  groups.forEach(g => { const m = mean(g.rs); line(m, g.col, 3); dots(m, g.col, 3); });
+  if (state.picked) { const p = shape(state.picked); line(p, css("--fg"), 2); dots(p, css("--fg"), 2.5);
+    ctx.fillStyle = css("--fg"); ctx.font = `12px ${css("--mono")}`;
+    ctx.fillText(`picked: ${state.picked.l} (${state.picked.s === "test" ? "mine" : "dataset"})${state.picked.pred ? " · model said " + state.picked.pred : ""}`, 8, 16); }
+  $("legend1").innerHTML = groups.map(g => `<span><i style="background:${g.col}"></i>${g.mine ? "My recordings of " + state.letter : g.name} <span class="mono" style="color:var(--muted)">n=${g.rs.length}</span></span>`).join("")
+    + (state.picked ? `<span><i style="background:var(--fg)"></i>Picked sample</span>` : "");
+}
+
+let pcaPts = [];
+function drawPCA() {
+  const c = $("pca"), [ctx, w, h] = setupCanvas(c);
+  const pad = 20, xs = DATA.map(r => r.pc[0]), ys = DATA.map(r => r.pc[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const X = v => pad + (v-x0)/(x1-x0)*(w-2*pad), Y = v => h - pad - (v-y0)/(y1-y0)*(h-2*pad);
+  ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(0), pad/2); ctx.lineTo(X(0), h-pad/2); ctx.moveTo(pad/2, Y(0)); ctx.lineTo(w-pad/2, Y(0)); ctx.stroke();
+  ctx.fillStyle = css("--muted"); ctx.font = `11px ${css("--mono")}`; ctx.fillText("PC1 →", w - 52, Y(0) - 5); ctx.fillText("PC2 ↑", X(0) + 5, 14);
+  pcaPts = [];
+  const layer = (rs, col, r, ring) => rs.forEach(d => { const px = X(d.pc[0]), py = Y(d.pc[1]); pcaPts.push([px,py,d]);
+    ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fillStyle = col; ctx.fill(); if (ring) { ctx.strokeStyle = css("--panel"); ctx.lineWidth = 2; ctx.stroke(); } });
+  const ds = DATA.filter(r => r.s !== "test");
+  layer(ds.filter(r => r.l !== state.letter && r.l !== state.cmp), alpha(css("--other"), 0.5), 2);
+  if (state.cmp) layer(ds.filter(r => r.l === state.cmp), alpha(css("--s2"), 0.75), 3);
+  layer(ds.filter(r => r.l === state.letter), alpha(css("--s1"), 0.75), 3);
+  if (state.mine) layer(DATA.filter(r => r.s === "test"), css("--s3"), 6, true);
+  if (state.picked) { ctx.beginPath(); ctx.arc(X(state.picked.pc[0]), Y(state.picked.pc[1]), 9, 0, 7); ctx.strokeStyle = css("--fg"); ctx.lineWidth = 2; ctx.stroke(); }
+  $("legend2").innerHTML = `<span><i style="background:var(--s1)"></i>${state.letter}</span>` + (state.cmp ? `<span><i style="background:var(--s2)"></i>${state.cmp}</span>` : "")
+    + (state.mine ? `<span><i style="background:var(--s3)"></i>My test recordings</span>` : "") + `<span><i style="background:var(--other)"></i>Other letters</span>`;
+}
+function nearestPCA(e) {
+  const b = $("pca").getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+  let best = null, bd = 144; for (let i = pcaPts.length - 1; i >= 0; i--) { const [x,y] = pcaPts[i], dd = (x-mx)**2 + (y-my)**2; if (dd < bd) { bd = dd; best = pcaPts[i]; } }
+  return best;
+}
+$("pca").addEventListener("pointermove", e => { const n = nearestPCA(e), t = $("tip");
+  if (!n) { t.hidden = true; return; } t.hidden = false; t.style.left = n[0] + "px"; t.style.top = n[1] + "px";
+  const d = n[2]; t.textContent = `${d.l} · ${d.s === "test" ? "my recording" + (d.pred ? ", model said " + d.pred : "") : d.s === "mine-train" ? "my recording (training)" : "dataset"}`; });
+$("pca").addEventListener("pointerleave", () => $("tip").hidden = true);
+$("pca").addEventListener("click", e => { const n = nearestPCA(e); state.picked = n ? n[2] : null; drawSkel(); drawPCA(); });
+
+let barRects = [];
+function drawCounts() {
+  const c = $("counts"), [ctx, w, h] = setupCanvas(c);
+  const cnt = LETTERS.map(l => DATA.filter(r => r.s !== "test" && r.l === l).length), mx = Math.max(...cnt, 1);
+  const top = Math.ceil(mx / 50) * 50, padL = 30, padB = 20, bw = (w - padL) / LETTERS.length;
+  const Y = v => (h - padB) - v / top * (h - padB - 8);
+  ctx.font = `11px ${css("--mono")}`; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+  for (let v = 0; v <= top; v += 50) { ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w, Y(v)); ctx.stroke(); ctx.fillText(v, 2, Y(v) + 4); }
+  barRects = [];
+  LETTERS.forEach((l, i) => { const x = padL + i*bw + 1, bwid = Math.max(bw - 2, 2), y = Y(cnt[i]);
+    const col = l === state.letter ? css("--s1") : l === state.cmp ? css("--s2") : css("--other");
+    ctx.fillStyle = (l === "J" || l === "Z") ? alpha(col, 0.4) : col;
+    const r = Math.min(4, bwid/2, (Y(0) - y) / 2); ctx.beginPath(); ctx.moveTo(x, Y(0)); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.lineTo(x + bwid - r, y); ctx.quadraticCurveTo(x + bwid, y, x + bwid, y + r); ctx.lineTo(x + bwid, Y(0)); ctx.fill();
+    ctx.fillStyle = css("--muted"); ctx.textAlign = "center"; ctx.fillText(l, x + bwid/2, h - 5); ctx.textAlign = "left";
+    barRects.push([padL + i*bw, padL + (i+1)*bw, l, cnt[i], x + bwid/2, y]); });
+}
+$("counts").addEventListener("pointermove", e => { const b = $("counts").getBoundingClientRect(), mx = e.clientX - b.left, t = $("tip2");
+  const r = barRects.find(r => mx >= r[0] && mx < r[1]); if (!r) { t.hidden = true; return; }
+  t.hidden = false; t.style.left = r[4] + "px"; t.style.top = r[5] + "px"; t.textContent = `${r[2]}: ${r[3]} samples`; });
+$("counts").addEventListener("pointerleave", () => $("tip2").hidden = true);
+$("counts").addEventListener("click", e => { const b = $("counts").getBoundingClientRect(), mx = e.clientX - b.left;
+  const r = barRects.find(r => mx >= r[0] && mx < r[1]); if (r) setLetter(r[2]); });
+
+/* ---------- test recordings: model prediction + nearest neighbours ---------- */
+function buildTable() {
+  const ds = DATA.filter(r => r.s !== "test"), mine = DATA.filter(r => r.s === "test");
+  const dist = (a,b) => Math.sqrt(a.reduce((s,v,i) => s + (v-b[i])**2, 0));
+  const body = $("mineTable").tBodies[0];
+  body.innerHTML = mine.length ? mine.map((m, k) => {
+    const nn = ds.map(d => [dist(d.p, m.p), d.l]).sort((a,b) => a[0]-b[0]).slice(0,7);
+    const tally = {}; nn.forEach(([,l]) => tally[l] = (tally[l]||0) + 1);
+    const tallyStr = Object.entries(tally).sort((a,b) => b[1]-a[1]).map(([l,n]) => `${l}×${n}`).join("  ");
+    const ok = m.pred === m.l;
+    const top = (m.top || []).map(([l, p]) => `${l} ${Math.round(p * 100)}%`).join("  ");
+    return `<tr class="click" data-k="${k}"><td class="mono">${k+1}</td><td class="mono" title="${esc(m.f || "")}">${esc((m.f || "").replace(/^.*[\\/]/, "").replace(/^_customtraining_/, ""))}</td>
+      <td class="mono">${m.l}</td><td class="mono ${ok ? "ok" : "no"}">${m.pred ?? "–"} ${ok ? "✓" : "✗"}</td>
+      <td class="mono">${top}</td><td class="mono">${tallyStr}</td></tr>`;
+  }).join("") : `<tr><td colspan="6">No recordings found in data/clean.</td></tr>`;
+  body.onclick = e => { const tr = e.target.closest("tr[data-k]"); if (!tr) return;
+    const m = mine[+tr.dataset.k]; state.letter = m.l; if (state.cmp === m.l) state.cmp = "";
+    if (m.pred && m.pred !== m.l) state.cmp = m.pred;
+    state.picked = m; syncControls(); drawAll(); $("explorer").scrollIntoView({ behavior: "smooth" }); };
+}
+
+/* ---------- controls ---------- */
+function setLetter(l) { state.letter = l; if (state.cmp === l) state.cmp = ""; state.picked = null; syncControls(); drawAll(); }
+function syncControls() {
+  document.querySelectorAll("#letters .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === state.letter));
+  $("cmp").innerHTML = `<option value="">None</option>` + LETTERS.filter(l => l !== state.letter).map(l => `<option ${l === state.cmp ? "selected" : ""}>${l}</option>`).join("");
+}
+$("letters").innerHTML = LETTERS.map(l => `<button class="chip${l === "J" || l === "Z" ? " dyn" : ""}" data-l="${l}" aria-pressed="false" ${l === "J" || l === "Z" ? 'title="Motion letter, not used for training"' : ""}>${l}</button>`).join("");
+$("letters").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) setLetter(b.dataset.l); });
+$("cmp").addEventListener("change", e => { state.cmp = e.target.value; drawAll(); });
+[["tMine","mine"],["tSamples","samples"],["tMirror","mirror"]].forEach(([id,k]) => $(id).addEventListener("click", () => {
+  state[k] = !state[k]; $(id).setAttribute("aria-pressed", state[k]); drawAll(); }));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+  state.view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b)); drawSkel(); }));
+function drawAll() { drawSkel(); drawPCA(); drawCounts(); }
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 100); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderResults(); drawAll(); });
+
+$("asof").textContent = REPORT.generated;
+const nTest = DATA.filter(r => r.s === "test").length, nMineTrain = DATA.filter(r => r.s === "mine-train").length;
+$("pcaNote").textContent = `${DATA.length - nTest - nMineTrain} dataset · ${nMineTrain} mine (training) · ${nTest} mine (test)`;
+const firstTest = DATA.find(r => r.s === "test"); if (firstTest) state.letter = firstTest.l;
+renderResults(); syncControls(); buildTable(); drawAll();
+</script>
+</body>
+</html>

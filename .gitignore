@@ -8,7 +8,10 @@ __pycache__/
 data/
 
 # Downloaded model files
-models/*.task
+models/
 
 #Test Images
 src/testIMAGE/
+
+# Generated reports
+reports/

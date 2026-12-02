@@ -1,0 +1,22 @@
+Requirements
+ · TXT
+# ASL fingerspelling project
+# Python 3.11 or 3.12 recommended (MediaPipe wheels lag behind the newest Python)
+# Install with:  pip install -r requirements.txt
+ 
+# Hand detection + 21 landmarks (HandLandmarker, Tasks API)
+# Also needs models/hand_landmarker.task, which is downloaded separately (not via pip)
+mediapipe
+ 
+# Webcam capture, image loading, drawing
+# MediaPipe already pulls in opencv-contrib-python, which includes everything in opencv-python.
+# Listing it explicitly avoids installing two OpenCV packages that fight over the cv2 module.
+opencv-contrib-python
+ 
+# Arrays (frames and landmarks)
+numpy
+
+#main database for ASL letters
+huggingface_hub
+
+scikit-learn
